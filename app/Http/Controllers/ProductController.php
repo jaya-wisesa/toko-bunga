@@ -2,81 +2,89 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Menampilkan semua item.
      */
     public function index()
     {
-        $products = \App\Models\Product::all();
+        $products = Product::all();
         return view('products.index', compact('products'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Form tambah item (pakai modal di halaman index).
      */
     public function create()
     {
-        //
+        return redirect()->route('products.index');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan item baru.
      */
     public function store(Request $request)
     {
-        // validasi input dari form
-        $request->validate([
+        $data = $this->validasi($request);
+
+        Product::create($data);
+
+        return redirect()->route('products.index')->with('success', 'Item berhasil ditambahkan');
+    }
+
+    public function show(string $id)
+    {
+        return redirect()->route('products.index');
+    }
+
+    /**
+     * Form edit item (pakai modal di halaman index).
+     */
+    public function edit(string $id)
+    {
+        return redirect()->route('products.index');
+    }
+
+    /**
+     * Simpan perubahan item.
+     */
+    public function update(Request $request, string $id)
+    {
+        $product = Product::findOrFail($id);
+
+        $data = $this->validasi($request);
+
+        $product->update($data);
+
+        return redirect()->route('products.index')->with('success', 'Item berhasil diubah');
+    }
+
+    /**
+     * Hapus item.
+     */
+    public function destroy(string $id)
+    {
+        $product = Product::findOrFail($id);
+
+        $product->delete();
+
+        return redirect()->route('products.index')->with('success', 'Item berhasil dihapus');
+    }
+
+    /**
+     * Aturan validasi yang dipakai tambah & edit.
+     */
+    private function validasi(Request $request): array
+    {
+        return $request->validate([
             'nama_barang' => 'required|string|max:255',
             'harga'       => 'required|integer|min:0',
             'stok'        => 'required|integer|min:0',
             'deskripsi'   => 'required|string',
         ]);
-
-        // simpan ke tabel products
-        \App\Models\Product::create([
-            'nama_barang' => $request->nama_barang,
-            'harga'       => $request->harga,
-            'stok'        => $request->stok,
-            'deskripsi'   => $request->deskripsi,
-        ]);
-
-        // kembali ke halaman tabel
-        return redirect()->route('products.index')->with('success', 'Item berhasil ditambahkan');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }
