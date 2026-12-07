@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ProductController extends Controller
 {
@@ -14,6 +15,19 @@ class ProductController extends Controller
     {
         $products = Product::all();
         return view('products.index', compact('products'));
+    }
+
+    /**
+     * Simpan daftar item sebagai PDF.
+     */
+    public function exportPdf()
+    {
+        $products = Product::all();
+
+        $pdf = Pdf::loadView('products.pdf', compact('products'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download('daftar-item-toko-bunga.pdf');
     }
 
     /**
